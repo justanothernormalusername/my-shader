@@ -20,10 +20,13 @@ uniform mat4 gbufferModelViewInverse;
 uniform mat4 gbufferProjectionInverse;
 uniform mat4 shadowModelView;
 uniform mat4 shadowProjection;
+uniform float sunAngle;
 
 const vec3 blocklightColor = vec3(1.0, 0.5, 0.08);
-const vec3 skylightColor = vec3(0.05, 0.15, 0.3);
-const vec3 sunlightColor = vec3(1.0);
+const vec3 daylightColor = vec3(0.0, 0.3843, 1.0);
+const vec3 nightlightColor = vec3(0.0, 1.0, 0.0);
+const vec3 sunlightColor = vec3(1.0, 0.0, 0.0);
+const vec3 moonlightColor = vec3(0.0, 0.6353, 1.0);
 const vec3 ambientColor = vec3(0.1);
 
 in vec2 texcoord;
@@ -87,10 +90,16 @@ void main() {
 
 	vec3 shadow = getShadow(shadowScreenPos);
 
+	// 0.0 at midnight (0.75), 0.5 at sunrise/sunset (0.0, 0.5), 1.0 at noon (0.25)
+	float dayFactor = 0.5 + 0.5 * sin(sunAngle * 6.2831853);
+
+	vec3 skylightColor = mix(nightlightColor, daylightColor, dayFactor);
+	vec3 smlightColor = mix(moonlightColor, sunlightColor, dayFactor);
+
 	vec3 blocklight = lightmap.x * blocklightColor;
 	vec3 skylight = lightmap.y * skylightColor;
 	vec3 ambient = ambientColor;
-	vec3 sunlight = sunlightColor * clamp(dot(worldLightVector, normal), 0.0, 1.0) * shadow;
+	vec3 sunlight = smlightColor * clamp(dot(worldLightVector, normal), 0.0, 1.0) * shadow;
 
 	color.rgb *= blocklight + skylight + ambient + sunlight;
 }
