@@ -17,7 +17,6 @@ layout(location = 2) out vec4 encodedNormal;
 void main() {
 	color = texture(gtexture, texcoord) * glcolor;
 
-
 	lightLevelData = vec4(lmcoord, 0.0, 1.0);
 	encodedNormal = vec4(normal * 0.5 + 0.5, 1.0);  // [-1.0, 1.0] to [0.0, 1.0]
 
