@@ -1,11 +1,15 @@
 #version 330 compatibility
 
+#include "/lib/shadowDistort.glsl"
+
 uniform sampler2D colortex0;
 uniform sampler2D colortex1;
 uniform sampler2D colortex2;
 uniform sampler2D depthtex0;
 
 uniform sampler2D shadowtex0;
+uniform sampler2D shadowtex1;
+uniform sampler2D shadowcolor0;
 
 /*
 const int colortex0Format = RGB16;
@@ -32,6 +36,30 @@ vec3 projectAndDivide(mat4 projectionMatrix, vec3 position) {
 	return homPos.xyz / homPos.w;
 }
 
+vec3 getShadow(vec3 shadowScreenPos) {
+    // Samples shadow map with everything
+    float transparentShadow = step(shadowScreenPos.z, texture(shadowtex0, shadowScreenPos.xy).r);
+
+    // No shadow if 100% sunlight passes through
+    if (transparentShadow == 1.0) {
+        return vec3(1.0);
+    }
+
+    // Samples shadow map with only opaque
+    float opaqueShadow = step(shadowScreenPos.z, texture(shadowtex1, shadowScreenPos.xy).r);
+
+    // Fully in shadow when case by fully opaque object
+    if (opaqueShadow == 0.0) {
+        return vec3(0.0);
+    }
+
+    // Color and alpha of the shadow casting object
+    vec4 shadowColor = texture(shadowcolor0, shadowScreenPos.xy);
+
+    // (1.0 - alpha) for amount of light let through, then multiply by color
+    return shadowColor.rgb * (1.0 - shadowColor.a);
+}
+
 void main() {
 	vec2 lightmap = texture(colortex1, texcoord).xy;
 	vec3 encodedNormal = texture(colortex2, texcoord).rgb;
@@ -53,11 +81,11 @@ void main() {
 	vec3 shadowViewPos = (shadowModelView * vec4(feetPlayerPos, 1.0)).xyz;
 	vec4 shadowClipPos = shadowProjection * vec4(shadowViewPos, 1.0);
 	shadowClipPos.z -= 0.001;
+    shadowClipPos.xyz = distortShadowClipPos(shadowClipPos.xyz);
 	vec3 shadowNdcPos = shadowClipPos.xyz / shadowClipPos.w;
 	vec3 shadowScreenPos = shadowNdcPos * 0.5 + 0.5;
 
-	float shadow = step(shadowScreenPos.z, texture(shadowtex0, shadowScreenPos.xy).r);
-
+	vec3 shadow = getShadow(shadowScreenPos);
 
 	vec3 blocklight = lightmap.x * blocklightColor;
 	vec3 skylight = lightmap.y * skylightColor;
