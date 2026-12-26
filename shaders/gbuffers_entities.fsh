@@ -17,6 +17,9 @@ void main() {
 	color = texture(gtexture, texcoord) * glcolor;
 	color.rgb = mix(color.rgb, entityColor.rgb, entityColor.a);
 	color *= texture(lightmap, lmcoord);
+	color.r = 0.5;
+	color.g = 0.5;
+	color.b = 1.0;
 	if (color.a < alphaTestRef) {
 		discard;
 	}
