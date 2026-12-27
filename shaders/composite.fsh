@@ -23,10 +23,10 @@ uniform mat4 shadowProjection;
 uniform float sunAngle;
 
 const vec3 blocklightColor = vec3(1.0, 0.5, 0.08);
-const vec3 daylightColor = vec3(0.3686, 0.3686, 0.0706);
-const vec3 nightlightColor = vec3(0.0863, 0.1373, 0.4275);
+const vec3 daylightColor = vec3(0.4, 0.4, 0.07);
+const vec3 nightlightColor = vec3(0.08, 0.15, 0.4) * 0.2;
 const vec3 sunlightColor = vec3(1.0, 1.0, 0.75);
-const vec3 moonlightColor = vec3(0.7294, 0.9608, 1.0);
+const vec3 moonlightColor = vec3(0.5, 1.0, 1.0) * 0.2;
 const vec3 ambientColor = vec3(0.1);
 
 in vec2 texcoord;
@@ -102,4 +102,5 @@ void main() {
 	vec3 sunlight = smlightColor * clamp(dot(worldLightVector, normal), 0.0, 1.0) * shadow;
 
 	color.rgb *= blocklight + skylight + ambient + sunlight;
+	// color.rgb = skylightColor;
 }
